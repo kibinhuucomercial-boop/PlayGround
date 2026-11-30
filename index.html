@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Cookie Quest — Reino Crocante</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap');
+:root{--ink:#29344f;--cream:#fff8e9;--orange:#ff9158;--gold:#ffca58;--mint:#83d8b2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18263f;color:var(--ink);font-family:'DM Sans',sans-serif}button{font:inherit;cursor:pointer;border:0}
+#game-shell{position:relative;width:min(100vw,1280px);height:min(100vh,720px);margin:auto;top:50%;transform:translateY(-50%);overflow:hidden;background:#a5e5e9;box-shadow:0 24px 80px #09142780;border-radius:20px;isolation:isolate}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;inset:0;pointer-events:none;display:none}.topbar{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hud-card{background:#fffaf0eF;border:2px solid #fff;box-shadow:0 5px 0 #75513a2b;border-radius:18px;padding:9px 14px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}.hud-left{display:flex;gap:9px}.hud-icon{font-size:20px}.health{color:#f26c70;letter-spacing:2px;font-size:19px}.stage-pill{font-family:Fredoka,sans-serif;color:#6b6d91;font-size:12px;letter-spacing:1px;text-transform:uppercase}.hud-center{position:absolute;top:17px;left:50%;transform:translateX(-50%);background:#29344fe8;color:white;border-radius:14px;padding:9px 19px;font-family:Fredoka,sans-serif;letter-spacing:.3px;white-space:nowrap;box-shadow:0 4px 0 #141d31}.hud-right{display:flex;gap:8px}.hud-right .hud-card{padding:9px 13px}.progress{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);height:8px;width:min(360px,42vw);border:2px solid #fff;background:#ffffff8a;border-radius:99px;overflow:hidden}.progress>i{display:block;width:0;height:100%;background:#ffbf4c;border-radius:99px;transition:width .2s}
+#toast{position:absolute;left:50%;top:78px;transform:translate(-50%,-8px);padding:10px 18px;background:#29344fee;color:white;border-radius:14px;font-weight:700;opacity:0;transition:.2s;white-space:nowrap;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#22365314,#14213d57);padding:20px}.panel{width:min(540px,94%);background:var(--cream);border:4px solid white;border-radius:30px;padding:30px 34px 28px;text-align:center;box-shadow:0 14px 0 #69482b35,0 30px 70px #11213d55;animation:pop .35s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{transform:translateY(12px) scale(.96);opacity:0}to{transform:none;opacity:1}}.eyebrow{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:2.5px;color:#ed895b;margin:0 0 8px}.panel h1{font:700 clamp(38px,6vw,56px)/.95 Fredoka,sans-serif;color:#35415d;margin:0 0 12px}.panel p{line-height:1.55;color:#66708a;font-size:15px;margin:10px auto 19px;max-width:420px}.hero-cookie{font-size:70px;line-height:1;margin:4px 0 10px;filter:drop-shadow(0 7px 0 #b66f4c38);animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}.btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;background:#ff985e;color:white;font-weight:800;font-size:16px;padding:14px 24px;border-radius:16px;box-shadow:0 5px 0 #cf6548;transition:transform .12s,filter .12s}.btn:hover{filter:brightness(1.05);transform:translateY(-2px)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #cf6548}.btn.secondary{background:#83cfaa;box-shadow:0 5px 0 #4e9d7c}.hint{font-size:12px!important;color:#8a91a3!important;margin:15px auto 0!important}.shop-head{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:5px}.shop-head h1{font-size:40px;margin:0}.shop-items{display:grid;gap:9px;margin:18px 0}.shop-item{display:flex;align-items:center;text-align:left;background:white;border:2px solid #f0e5d5;border-radius:16px;padding:10px 12px;gap:11px}.shop-item .food{font-size:28px}.shop-item .desc{flex:1}.shop-item b{display:block;font:700 16px Fredoka,sans-serif}.shop-item small{display:block;color:#8790a4;font-size:11px;margin-top:2px}.shop-item button{background:#ffd264;color:#694b28;border-radius:11px;padding:8px 11px;font-weight:800;white-space:nowrap}.shop-item button:disabled{background:#dce7df;color:#789181;cursor:default}.shop-meta{display:flex;justify-content:space-between;background:#f2eadc;padding:10px 14px;border-radius:13px;font-weight:800;font-size:13px}.panel.shop{width:min(570px,96%);padding:24px 29px}.shop-customer{font-size:25px}.shop-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px}.shop-footer .hint{margin:0!important;text-align:left}.shop-footer .btn{font-size:14px;padding:12px 17px}
+#touch-controls{position:absolute;inset:auto 0 22px;display:none;justify-content:space-between;align-items:end;padding:0 20px;pointer-events:none}.touch-group{display:flex;gap:12px;pointer-events:auto}.touch-btn{width:64px;height:64px;border-radius:50%;background:#fff8e9cf;border:3px solid white;color:#35415d;font-size:27px;font-weight:800;box-shadow:0 5px 0 #6349333b;touch-action:none;user-select:none}.touch-btn.jump{width:76px;height:76px;background:#ffca58e8}.touch-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #6349333b}
+@media(max-width:650px){#game-shell{width:100vw;height:100dvh;top:0;transform:none;border-radius:0}.topbar{top:10px;left:10px;right:10px;gap:6px}.hud-card{padding:7px 9px;font-size:12px;gap:6px;border-radius:14px}.hud-icon{font-size:16px}.health{font-size:15px;letter-spacing:0}.hud-left{gap:5px}.hud-center{top:67px;font-size:12px;padding:7px 12px}.hud-right{gap:5px}.progress{bottom:111px;width:40vw}#touch-controls{display:flex;bottom:17px;padding:0 16px}.touch-btn{width:57px;height:57px}.touch-btn.jump{width:68px;height:68px}.panel{padding:25px 20px;border-radius:25px}.panel p{font-size:13px}.panel.shop{padding:20px 15px}.shop-item{padding:8px;gap:7px}.shop-item b{font-size:14px}.shop-item small{font-size:10px}.shop-item button{font-size:11px;padding:7px 8px}.shop-footer{align-items:flex-end}.shop-footer .hint{max-width:180px!important;font-size:10px!important}}
+@media(min-width:651px) and (max-height:600px){#game-shell{height:100vh;border-radius:0}.topbar{top:11px}.panel{transform:scale(.88)}}
+</style>
+</head>
+<body>
+<div id="game-shell">
+  <canvas id="game" aria-label="Jogo Cookie Quest"></canvas>
+  <div id="hud"><div class="topbar"><div class="hud-left"><div class="hud-card"><span class="hud-icon">❤️</span><span class="health" id="health">♥♥♥</span></div><div class="hud-card"><span class="hud-icon">🪙</span><span id="coins">0</span></div></div><div class="hud-center" id="stage-label">FASE 1 · FLORESTA DOCE</div><div class="hud-right"><div class="hud-card"><span>⭐</span><span id="score">0000</span></div></div></div><div class="progress"><i id="progress-fill"></i></div><div id="toast"></div></div>
+  <div id="overlay"></div>
+  <div id="touch-controls"><div class="touch-group"><button class="touch-btn" data-key="left" aria-label="Esquerda">←</button><button class="touch-btn" data-key="right" aria-label="Direita">→</button></div><div class="touch-group"><button class="touch-btn jump" data-key="jump" aria-label="Pular">↑</button></div></div>
+</div>
+<script>
+(() => {
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),shell=document.getElementById('game-shell');
+const overlay=document.getElementById('overlay'),hud=document.getElementById('hud');
+const W=960,H=540,GROUND=430;
+let dpr=1,screen='title',last=0,elapsed=0,cam=0,shake=0,toastTimer=0;
+let keys={left:false,right:false,jump:false},player,level=0,coins=0,score=0,lives=3,owned={};
+let platforms=[],pickups=[],enemies=[],decor=[],worldWidth=2600,goalX=2450,particles=[];
+const stageNames=['FLORESTA DOCE','CAVERNA DE CACAU','ILHA DOCE'];
+function resize(){const r=shell.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+new ResizeObserver(resize).observe(shell);resize();
+function rnd(a,b){return a+Math.random()*(b-a)}
+function platform(x,y,w,h=24,type='grass'){platforms.push({x,y,w,h,type})}
+function coin(x,y){pickups.push({x,y,r:11,got:false,phase:rnd(0,6)})}
+function enemy(x,y,kind='berry'){enemies.push({x,y,w:34,h:30,vx:kind==='mint'?-1.15:1.15,alive:true,kind,baseX:x,range:100,phase:rnd(0,7)})}
+function setupLevel(n){level=n;platforms=[];pickups=[];enemies=[];decor=[];particles=[];cam=0;worldWidth=n===1?2900:2750;goalX=worldWidth-150;
+ const pitStarts=n===1?[650,1270,1880]:[690,1290,1900];let floorX=0;pitStarts.forEach(px=>{platform(floorX,GROUND,px-floorX,110,'ground');floorX=px+120});platform(floorX,GROUND,worldWidth-floorX,110,'ground');
+ // stepping stones and elevated paths
+ const chunks=n===1?[[220,360,145],[510,320,130],[790,365,170],[1080,320,150],[1380,355,160],[1690,305,155],[2000,350,145],[2290,300,170]]:[[240,350,150],[540,300,150],[840,355,165],[1160,310,150],[1450,350,160],[1750,300,145],[2050,350,170],[2340,305,150]];
+ chunks.forEach(([x,y,w])=>platform(x,y,w,22,n===1?'grass':'choco'));
+ for(let x=150;x<goalX-80;x+=n===1?285:310){coin(x+45,GROUND-55);if(Math.random()>.25){coin(x+75,GROUND-55);coin(x+105,GROUND-55)} }
+ chunks.forEach(([x,y,w],i)=>{if(i%2===0){coin(x+w*.35,y-30);coin(x+w*.55,y-30)} });
+ const gaps=n===1?[650,1270,1880]:[690,1290,1900];
+ gaps.forEach(x=>{ // short elevated candy bridges across danger pits
+   platform(x,GROUND-4,120,18,'bridge');
+ });
+ for(let i=0;i<8;i++){const x=390+i*270;enemy(x,GROUND-30,i%3===0?'mint':'berry')}
+ decor=Array.from({length:Math.ceil(worldWidth/90)},(_,i)=>({x:i*90+rnd(-25,25),y:rnd(350,410),kind:Math.floor(rnd(0,5)),s:rnd(.65,1.3)}));
+ player={x:55,y:GROUND-52,w:38,h:48,vx:0,vy:0,grounded:false,facing:1,invuln:0,anim:0};
+ updateHUD();
+}
+function startGame(){coins=0;score=0;lives=3;owned={};setupLevel(0);screen='play';overlay.innerHTML='';overlay.style.display='none';hud.style.display='block';toast('Encontre as moedas e siga em frente!');}
+function showTitle(){screen='title';hud.style.display='none';overlay.style.display='grid';overlay.innerHTML=`<section class="panel"><div class="eyebrow">uma aventura crocante</div><div class="hero-cookie">🍪</div><h1>Cookie Quest</h1><p>Ajude <b>Recheio</b>, o biscoito herói, a atravessar reinos deliciosos. Pule nas frutinhas, colete moedas e visite a lojinha!</p><button class="btn" id="start-btn">JOGAR AGORA <span>➜</span></button><p class="hint">⌨️ Setas ou A/D para andar · Espaço / ↑ para pular</p></section>`;document.getElementById('start-btn').onclick=startGame;}
+function showShop(){screen='shop';hud.style.display='none';overlay.style.display='grid';overlay.innerHTML=`<section class="panel shop"><div class="shop-head"><span class="shop-customer">🍓</span><div style="text-align:left"><div class="eyebrow" style="margin-bottom:2px">parada para abastecer</div><h1>Loja da Frutinha</h1></div></div><p style="margin:7px auto 12px">“Oi, viajante! Tenho uns reforços fresquinhos para sua próxima aventura.”</p><div class="shop-meta"><span>🪙 Suas moedas</span><span>${coins}</span></div><div class="shop-items">${shopItem('heart','❤️','Coração extra','Recupera 1 vida (máx. 3)',8)}${shopItem('magnet','🧲','Ímã de moedas','Atrai moedas por toda a fase',10)}${shopItem('boots','👟','Botas saltitantes','Pulos mais altos nesta fase',7)}</div><div class="shop-footer"><p class="hint">Ganhe moedas explorando e derrotando inimigos.</p><button class="btn secondary" id="continue-btn">PRÓXIMA FASE ➜</button></div></section>`;
+ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));document.getElementById('continue-btn').onclick=()=>{setupLevel(1);screen='play';overlay.style.display='none';hud.style.display='block';toast('Cuidado! A caverna tem mais perigos.');};}
+function shopItem(id,icon,name,description,cost){const already=owned[id];return `<div class="shop-item"><span class="food">${icon}</span><div class="desc"><b>${name}</b><small>${description}</small></div><button data-buy="${id}" ${already||coins<cost?'disabled':''}>${already?'COMPRADO':`🪙 ${cost}`}</button></div>`}
+function buy(id){if(owned[id])return;const cost={heart:8,magnet:10,boots:7}[id];if(coins<cost)return;coins-=cost;owned[id]=true;if(id==='heart')lives=Math.min(3,lives+1);updateHUD();showShop();toast('Item comprado! Boa escolha.');}
+function showEnd(won){screen=won?'win':'over';hud.style.display='none';overlay.style.display='grid';overlay.innerHTML=won?`<section class="panel"><div class="eyebrow">missão cumprida!</div><div class="hero-cookie">🏆</div><h1>Que aventura!</h1><p>Recheio salvou o Reino Doce! Você fez <b>${score}</b> pontos e guardou <b>${coins}</b> moedinhas.</p><button class="btn" id="again-btn">JOGAR DE NOVO <span>↻</span></button></section>`:`<section class="panel"><div class="eyebrow">fim de jogo</div><div class="hero-cookie">🥺</div><h1>Ops, caiu!</h1><p>Recheio precisa de mais uma chance. Sua pontuação: <b>${score}</b>.</p><button class="btn" id="again-btn">TENTAR DE NOVO <span>↻</span></button></section>`;document.getElementById('again-btn').onclick=startGame;}
+function updateHUD(){document.getElementById('coins').textContent=coins;document.getElementById('score').textContent=String(score).padStart(4,'0');document.getElementById('health').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);document.getElementById('stage-label').textContent=`FASE ${level+1} · ${stageNames[level]||'REINO DOCE'}`;}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2100)}
+function addParticles(x,y,color,count=9){for(let i=0;i<count;i++)particles.push({x,y,vx:rnd(-2.8,2.8),vy:rnd(-4,-.5),life:rnd(22,38),color,size:rnd(3,6)})}
+function nextStage(){if(level===0){showShop()}else showEnd(true)}
+function overlaps(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function update(dt){if(screen!=='play')return;const p=player,step=dt/16.67;p.anim+=step;p.invuln=Math.max(0,p.invuln-step);const accel=.72, max=4.4;
+ p.vx=0;if(keys.left){p.vx=-max;p.facing=-1}if(keys.right){p.vx=max;p.facing=1}p.x+=p.vx*step;p.x=Math.max(0,Math.min(worldWidth-p.w,p.x));
+ if(keys.jump&&p.grounded){p.vy=owned.boots?-12.8:-10.8;p.grounded=false;addParticles(p.x+p.w/2,p.y+p.h,'#fff0bd',5)}
+ p.vy+=.56*step;p.y+=p.vy*step;p.grounded=false;
+ for(const a of platforms){if(p.x+p.w>a.x&&p.x<a.x+a.w&&p.y+p.h>=a.y&&p.y+p.h<=a.y+a.h+Math.max(8,p.vy*step+4)&&p.vy>=0){p.y=a.y-p.h;p.vy=0;p.grounded=true}}
+ if(p.y>H+70){hurt(true)}
+ for(const c of pickups){if(c.got)continue;const attract=owned.magnet&&Math.abs(c.x-p.x)<145&&Math.abs(c.y-p.y)<120;if(attract){c.x+=(p.x+19-c.x)*.12;c.y+=(p.y+20-c.y)*.12}if(Math.hypot(c.x-(p.x+19),c.y-(p.y+23))<38){c.got=true;coins++;score+=100;addParticles(c.x,c.y,'#ffd85d',7);updateHUD()}}
+ for(const e of enemies){if(!e.alive)continue;e.x+=e.vx*step;if(Math.abs(e.x-e.baseX)>e.range)e.vx*=-1;e.phase+=.09*step;const box={x:e.x,y:e.y+Math.sin(e.phase)*2,w:e.w,h:e.h};if(overlaps(p,box)){if(p.vy>1&&p.y+p.h<box.y+e.h*.65){e.alive=false;p.vy=-8;score+=250;addParticles(e.x+17,e.y,'#ffb2a1',13);updateHUD()}else if(p.invuln<=0)hurt(false)}}
+ if(p.x>goalX){nextStage();return}cam=Math.max(0,Math.min(worldWidth-W,p.x-W*.36));document.getElementById('progress-fill').style.width=`${Math.min(100,p.x/goalX*100)}%`;
+ for(const q of particles){q.x+=q.vx*step;q.y+=q.vy*step;q.vy+=.16*step;q.life-=step}particles=particles.filter(q=>q.life>0);
+}
+function hurt(fall){if(player.invuln>0)return;lives--;player.invuln=90;if(fall){player.x=Math.max(0,player.x-125);player.y=GROUND-player.h-8;player.vx=0;player.vy=0}else{player.vy=-6;player.vx=player.facing*-3}shake=12;addParticles(player.x+19,player.y+22,'#ff7782',12);updateHUD();if(lives<=0){setTimeout(()=>showEnd(false),350)}else toast(fall?'Cuidado com os buracos!':'Ai! Cuidado com as frutinhas!')}
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function drawCloud(x,y,s){ctx.fillStyle='#ffffffb8';ctx.beginPath();ctx.ellipse(x,y,36*s,14*s,0,0,Math.PI*2);ctx.ellipse(x-19*s,y+1*s,18*s,13*s,0,0,Math.PI*2);ctx.ellipse(x+16*s,y-7*s,22*s,19*s,0,0,Math.PI*2);ctx.fill()}
+function background(){const night=level===1;const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,night?'#677ea9':'#7ed9e8');grad.addColorStop(.64,night?'#c3a6bc':'#d9f4d0');grad.addColorStop(1,night?'#f0c798':'#fff0c4');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ if(!night){ctx.fillStyle='#fff5ca';ctx.beginPath();ctx.arc(790,92,42,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff9de';ctx.beginPath();ctx.arc(790,92,34,0,Math.PI*2);ctx.fill()}else{ctx.fillStyle='#fff4c9';ctx.beginPath();ctx.arc(790,92,34,0,Math.PI*2);ctx.fill();for(let i=0;i<35;i++){ctx.fillStyle=`rgba(255,255,255,${.35+(i%3)*.18})`;ctx.fillRect((i*137)%W,(i*71)%220,2,2)}}
+ for(let i=0;i<7;i++){const x=((i*210-cam*.15+W*2)%(W+180))-80;drawCloud(x,82+(i%3)*50,.7+(i%2)*.35)}
+ // rolling hills, far candy mountains
+ for(let i=0;i<6;i++){let x=i*210-(cam*.23%1260)-80;ctx.fillStyle=night?(i%2?'#8f8ab0':'#a79bb8'):(i%2?'#8fd2b2':'#a6dfbb');ctx.beginPath();ctx.moveTo(x,390);ctx.quadraticCurveTo(x+70,245,x+160,390);ctx.quadraticCurveTo(x+230,300,x+300,390);ctx.lineTo(x+300,480);ctx.lineTo(x,480);ctx.fill();if(!night){ctx.fillStyle='#e7ffd1';for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(x+70+j*38,350+(j%2)*14,4,0,Math.PI*2);ctx.fill()}}}
+ for(let i=0;i<9;i++){let x=((i*145-cam*.45+W*2)%(W+160))-60;drawTree(x,392,.6+(i%3)*.12,night)}
+}
+function drawTree(x,y,s,night){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle=night?'#725d67':'#96684d';ctx.fillRect(-6,-65,12,65);ctx.fillStyle=night?'#6c947e':'#64c591';ctx.beginPath();ctx.arc(0,-71,25,0,Math.PI*2);ctx.arc(-17,-56,17,0,Math.PI*2);ctx.arc(17,-55,19,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff5df';ctx.beginPath();ctx.arc(-7,-77,3,0,Math.PI*2);ctx.arc(10,-60,2,0,Math.PI*2);ctx.fill();ctx.restore()}
+function drawWorld(){ctx.save();background();ctx.translate(-cam,0);
+ // decor flowers and candy mushrooms
+ decor.forEach(d=>{ctx.save();ctx.translate(d.x,d.y);ctx.scale(d.s,d.s);if(d.kind<2){ctx.strokeStyle='#58ad79';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-18);ctx.stroke();ctx.fillStyle=d.kind?'#ff8e9a':'#ffe273';for(let j=0;j<5;j++){ctx.beginPath();ctx.arc(Math.cos(j*1.25)*5,-20+Math.sin(j*1.25)*5,3.8,0,7);ctx.fill()}ctx.fillStyle='#fff8e4';ctx.beginPath();ctx.arc(0,-20,3,0,7);ctx.fill()}else{ctx.fillStyle='#f4ddbb';ctx.beginPath();ctx.roundRect(-7,-17,14,17,5);ctx.fill();ctx.fillStyle=d.kind===2?'#ff8b89':d.kind===3?'#9c91d4':'#ffd36a';ctx.beginPath();ctx.ellipse(0,-18,12,8,0,Math.PI,0);ctx.fill()}ctx.restore()});
+ for(const a of platforms){if(a.type==='ground'){ctx.fillStyle=level===1?'#795949':'#996546';ctx.fillRect(a.x,a.y,a.w,a.h);ctx.fillStyle=level===1?'#cf916a':'#87d28d';ctx.fillRect(a.x,a.y,a.w,15);ctx.fillStyle='#ffffff26';for(let x=a.x+18;x<a.x+a.w;x+=52){ctx.fillRect(x,a.y+37,18,4);ctx.fillRect(x+19,a.y+73,12,4)}}else{ctx.fillStyle=a.type==='choco'?'#765046':a.type==='bridge'?'#f4bd6c':'#a96f4d';ctx.beginPath();ctx.roundRect(a.x,a.y,a.w,a.h,9);ctx.fill();ctx.fillStyle=a.type==='choco'?'#d69873':a.type==='bridge'?'#ffe09a':'#88d18e';ctx.beginPath();ctx.roundRect(a.x,a.y,a.w,9,7);ctx.fill();ctx.fillStyle='#ffffff46';for(let x=a.x+15;x<a.x+a.w-10;x+=32){ctx.beginPath();ctx.arc(x,a.y+16,2,0,7);ctx.fill()}}}
+ // path marker and goal sign
+ for(const c of pickups)if(!c.got)drawCoin(c);
+ for(const e of enemies)if(e.alive)drawEnemy(e);
+ drawGoal();drawPlayer();
+ for(const q of particles){ctx.globalAlpha=Math.max(0,q.life/35);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.size,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.restore()}
+function drawCoin(c){const bob=Math.sin(elapsed*.006+c.phase)*4;ctx.save();ctx.translate(c.x,c.y+bob);ctx.rotate(Math.sin(elapsed*.005+c.phase)*.18);ctx.fillStyle='#efa83c';ctx.beginPath();ctx.ellipse(0,0,10,13,0,0,7);ctx.fill();ctx.fillStyle='#ffdc69';ctx.beginPath();ctx.ellipse(-1,-1,7,10,0,0,7);ctx.fill();ctx.fillStyle='#fff4c4';ctx.fillRect(-2,-7,3,7);ctx.restore()}
+function drawEnemy(e){const bob=Math.sin(e.phase)*2;ctx.save();ctx.translate(e.x+17,e.y+bob);ctx.fillStyle=e.kind==='mint'?'#69cba5':'#f27782';ctx.beginPath();ctx.ellipse(0,16,18,14,0,0,7);ctx.fill();ctx.fillStyle=e.kind==='mint'?'#9ae4bd':'#ffb0a7';ctx.beginPath();ctx.ellipse(-2,10,11,7,0,0,7);ctx.fill();ctx.fillStyle='#39705f';ctx.beginPath();ctx.ellipse(-1,-1,5,9,-.6,0,7);ctx.fill();ctx.fillStyle='white';ctx.beginPath();ctx.ellipse(-5,15,4,5,0,0,7);ctx.ellipse(5,15,4,5,0,0,7);ctx.fill();ctx.fillStyle='#364355';ctx.beginPath();ctx.arc(-4,16,1.8,0,7);ctx.arc(5,16,1.8,0,7);ctx.fill();ctx.restore()}
+function drawPlayer(){const p=player;if(!p)return;if(p.invuln>0&&Math.floor(p.invuln/6)%2===0)return;const x=p.x+p.w/2,y=p.y+p.h/2+Math.sin(p.anim*.15)*(p.grounded?1:0);ctx.save();ctx.translate(x,y);ctx.scale(p.facing,1);
+ // soft grounded shadow
+ ctx.fillStyle='#423b3c30';ctx.beginPath();ctx.ellipse(0,26,22,5,0,0,7);ctx.fill();
+ // cookie body, golden baked edge
+ ctx.fillStyle='#a65f3f';ctx.beginPath();ctx.roundRect(-20,-24,40,47,14);ctx.fill();ctx.fillStyle='#e8a355';ctx.beginPath();ctx.roundRect(-18,-27,36,43,13);ctx.fill();ctx.fillStyle='#ffda91';ctx.beginPath();ctx.roundRect(-13,-21,26,29,9);ctx.fill();
+ // chocolate chips
+ ctx.fillStyle='#8c553f';[[-10,-14],[8,-17],[-7,1],[11,4],[1,-3]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a,b,2.2,0,7);ctx.fill()});
+ // cream filling peeking beneath
+ ctx.fillStyle='#fff0a5';ctx.beginPath();ctx.roundRect(-15,8,30,8,4);ctx.fill();
+ // face
+ ctx.fillStyle='#344052';ctx.beginPath();ctx.arc(-6,-5,2.4,0,7);ctx.arc(7,-5,2.4,0,7);ctx.fill();ctx.strokeStyle='#a65f3f';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(1,0,5,.25,1.45);ctx.stroke();
+ // little icing cap
+ ctx.fillStyle='#fff3d4';ctx.beginPath();ctx.ellipse(0,-24,15,5,0,0,7);ctx.fill();ctx.fillStyle='#ff8d8c';ctx.beginPath();ctx.arc(7,-27,3,0,7);ctx.fill();
+ // shoes
+ ctx.fillStyle='#ec745b';ctx.beginPath();ctx.ellipse(-9,21,10,5,0,0,7);ctx.ellipse(10,21,10,5,0,0,7);ctx.fill();ctx.restore()}
+function drawGoal(){ctx.save();ctx.translate(goalX,0);ctx.fillStyle='#8c654d';ctx.fillRect(0,GROUND-116,8,116);ctx.fillStyle='#ff8f61';ctx.beginPath();ctx.moveTo(8,GROUND-112);ctx.lineTo(72,GROUND-94);ctx.lineTo(8,GROUND-74);ctx.closePath();ctx.fill();ctx.fillStyle='#fff4d7';ctx.font='700 13px Fredoka';ctx.fillText('FIM!',18,GROUND-91);ctx.fillStyle='#ffd467';ctx.beginPath();ctx.arc(4,GROUND-119,8,0,7);ctx.fill();ctx.restore()}
+function drawTitleScene(){elapsed+=16;ctx.save();const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#77d5e6');grad.addColorStop(1,'#e0f6ca');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);drawCloud(130,100,1);drawCloud(730,120,.8);ctx.fillStyle='#94d5a5';ctx.beginPath();ctx.ellipse(180,410,320,130,0,0,7);ctx.ellipse(730,420,360,145,0,0,7);ctx.fill();ctx.fillStyle='#a9744c';ctx.fillRect(0,435,W,120);ctx.fillStyle='#87d28d';ctx.fillRect(0,426,W,18);for(let i=0;i<13;i++)drawTree(40+i*90,431,.75,false);
+ // floating candy and cookie
+ const bob=Math.sin(elapsed*.003)*8;ctx.save();ctx.translate(480,350+bob);ctx.scale(1.7,1.7);drawTitleCookie();ctx.restore();for(let i=0;i<5;i++){ctx.save();ctx.translate(360+i*58,245+Math.sin(elapsed*.002+i)*9);ctx.fillStyle='#ffcf57';ctx.beginPath();ctx.ellipse(0,0,8,11,.2,0,7);ctx.fill();ctx.fillStyle='#fff4c4';ctx.fillRect(-2,-5,3,5);ctx.restore()}ctx.restore()}
+function drawTitleCookie(){ctx.fillStyle='#9f6040';ctx.beginPath();ctx.roundRect(-20,-24,40,48,13);ctx.fill();ctx.fillStyle='#e8a355';ctx.beginPath();ctx.roundRect(-18,-27,36,44,12);ctx.fill();ctx.fillStyle='#fff0a5';ctx.beginPath();ctx.roundRect(-14,8,28,8,4);ctx.fill();ctx.fillStyle='#8c553f';[[-9,-12],[9,-14],[-7,0],[10,2],[0,-4]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill()});ctx.fillStyle='#344052';ctx.beginPath();ctx.arc(-6,-5,2.3,0,7);ctx.arc(7,-5,2.3,0,7);ctx.fill();ctx.fillStyle='#ec745b';ctx.beginPath();ctx.ellipse(-9,22,10,5,0,0,7);ctx.ellipse(10,22,10,5,0,0,7);ctx.fill()}
+function frame(t){const dt=Math.min(40,t-last||16);last=t;elapsed+=dt;if(screen==='play'){update(dt);ctx.save();if(shake>0){ctx.translate(rnd(-shake,shake),rnd(-shake,shake));shake=Math.max(0,shake-dt*.5)}drawWorld();ctx.restore()}else if(screen==='title')drawTitleScene();else{ctx.fillStyle='#a5e5e9';ctx.fillRect(0,0,W,H);drawTitleScene()}requestAnimationFrame(frame)}
+function setKey(code,on){if(code==='ArrowLeft'||code==='KeyA')keys.left=on;if(code==='ArrowRight'||code==='KeyD')keys.right=on;if(code==='Space'||code==='ArrowUp'||code==='KeyW')keys.jump=on}
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&screen==='play'){toast('Colete moedas e alcance a bandeira!');return}setKey(e.code,true)});window.addEventListener('keyup',e=>setKey(e.code,false));window.addEventListener('blur',()=>keys={left:false,right:false,jump:false});
+document.querySelectorAll('.touch-btn').forEach(btn=>{const key=btn.dataset.key;const down=e=>{e.preventDefault();keys[key]=true};const up=e=>{e.preventDefault();keys[key]=false};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up)});
+showTitle();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
