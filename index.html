@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nova Rush</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111827;font-family:system-ui,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}.hud{position:absolute;inset:14px 18px auto;display:flex;justify-content:space-between;color:white;font-weight:900;text-shadow:0 3px 0 #123e78;pointer-events:none}.brand{font-size:clamp(15px,2vw,22px);letter-spacing:1px}.score{font-size:clamp(14px,2vw,20px)}.controls{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;pointer-events:none}.move,.jump{display:flex;gap:10px}.btn{width:72px;height:72px;border:3px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(10,20,55,.38);color:white;font-size:28px;font-weight:900;display:grid;place-items:center;pointer-events:auto;user-select:none;-webkit-user-select:none;backdrop-filter:blur(4px)}.btn:active{background:rgba(255,188,40,.75);transform:scale(.94)}.jump .btn{width:82px;height:82px;background:rgba(247,70,92,.42)}@media(min-width:900px){.controls{display:none}}
+</style></head>
+<body>
+<canvas id="game"></canvas><div class="hud"><div class="brand">NOVA <span style="color:#ffcf35">RUSH</span></div><div class="score">✦ <span id="coins">0</span> &nbsp; ♥ <span id="lives">3</span></div></div>
+<div class="controls"><div class="move"><div class="btn" data-key="left">◀</div><div class="btn" data-key="right">▶</div></div><div class="jump"><div class="btn" data-key="jump">▲</div></div></div>
+<script>
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');let W,H,DPR;function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLower];if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w','A','D','W'].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('.btn').forEach(b=>{const k=b.dataset.key;const on=e=>{e.prevent(e);keys[k]=true};const off=e=>{e.prevent(e);keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
+const G=1700,worldW=5200;let cam=0,coins=0,lives=3,started=false,won=false,shake=0;
+const p={x:180,y:0,vx:0,vy:0,w:38,h:54,on:false,inv:0};
+const platforms=[];function plat(x,y,w,h=32){platforms.push({x,y,w,h})}
+plat(0,520,850);plat(980,520,620);plat(1720,520,520);plat(2400,520,700);plat(3240,520,520);plat(3900,520,1300);
+plat(420,390,180);plat(760,330,150);plat(1080,390,170);plat(1370,300,150);plat(1930,390,170);plat(2200,300,140);plat(2600,390,170);plat(2890,300,160);plat(3350,390,170);plat(3650,300,170);plat(4140,390,180);plat(4500,330,170);
+const coinPos=[];[[470,340],[820,280],[1125,340],[1415,250],[1980,340],[2245,250],[2650,340],[2940,250],[3400,340],[3700,250],[4190,340],[4550,280],[620,470],[1260,470],[2070,470],[2780,470],[3480,470],[4320,470]].forEach(a=>coinPos.push({x:a[0],y:a[1],got:false,r:14}));
+const enemies=[];[[650,488],[1200,488],[1550,488],[2480,488],[2730,488],[3450,488],[4050,488],[4740,488]].forEach((a,i)=>enemies.push({x:a[0],y:a[1],base:a[0],vx:(i%2?70:-70),alive:true}));
+const goal={x:5000,y:410};
+function reset(){p.x=180;p.y=400;p.vx=p.vy=0;coins=0;lives=3;cam=0;won=false;started=false;coinPos.forEach(c=>c.got=false);enemies.forEach((e,i)=>{e.alive=true;e.x=e.base;e.vx=i%2?70:-70});updateHud()}
+function updateHud(){document.querySelector('#coins').textContent=coins;document.querySelector('#lives').textContent=lives}
+function die(){lives--;updateHud();shake=15;if(lives<=0){lives=3;coins=0;coinPos.forEach(c=>c.got=false)}p.x=180;p.y=400;p.vx=p.vy=0;cam=0}
+function rects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function update(dt){if(!started)return; if(won)return;
+ dt=Math.min(dt,.025);const left=keys.left||keys.arrowleft||keys.a,right=keys.right||keys.arrowright||keys.d,jump=keys.jump||keys[' ']||keys.arrowup||keys.w;
+ if(left)p.vx-=G*dt;if(right)p.vx+=G*dt;if(!left&&!right)p.vx*=Math.pow(.001,dt);p.vx=Math.max(-520,Math.min(520,p.vx));if(jump&&p.on){p.vy=-760;p.on=false}
+ p.vy+=G*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.on=false;
+ for(const q of platforms){if(p.vx||p.vy||true){if(p.x+p.w>q.x&&p.x<q.x+q.w&&p.y+p.h>=q.y&&p.y+p.h-p.vy*dt<=q.y+10&&p.vy>=0){p.y=q.y-p.h;p.vy=0;p.on=true}}}
+ p.x=Math.max(0,Math.min(worldW-p.w,p.x));if(p.y>H+500||p.y>650)die();p.inv=Math.max(0,p.inv-dt);
+ for(const c of coinPos)if(!c.got&&Math.hypot(p.x+p.w/2-c.x,p.y+p.h/2-c.y)<42){c.got=true;coins++;updateHud()}
+ for(const e of enemies)if(e.alive){e.x+=e.vx*dt;if(Math.abs(e.x-e.base)>150)e.vx*= -1;const eb={x:e.x-24,y:e.y-30,w:48,h:38};if(rects(p,eb)){if(p.vy>120&&p.y+p.h-eb.y<32){e.alive=false;p.vy=-440}else if(p.inv<=0){lives--;updateHud();p.inv=1.5;p.vx=e.x<p.x?350:-350;p.vy=-380;if(lives<=0){lives=3;coins=0;coinPos.forEach(c=>c.got=false)}}}}
+ if(Math.abs(p.x-goal.x)<70&&p.y>300){won=true}const target=p.x-W*.38;cam+=((target>0?target:0)-cam)*Math.min(1,dt*5);cam=Math.max(0,Math.min(worldW-W,cam));shake*=.85
+}
+function cloud(x,y,s=1){ctx.fillStyle='rgba(255,255,255,.82)';ctx.beginPath();ctx.arc(x,y,22*s,0,7);ctx.arc(x+28*s,y-10*s,28*s,0,7);ctx.arc(x+60*s,y,22*s,0,7);ctx.fill()}
+function draw(){ctx.clearRect(0,0,W,H);const t=performance.now()/1000;const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#4dc8ff');sky.addColorStop(.62,'#9ce8ff');sky.addColorStop(1,'#ffe9a9');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#72d65a';ctx.beginPath();ctx.moveTo(0,H);for(let x=-200;x<W+300;x+=180){const wx=x-cam*.18;ctx.lineTo(wx,470-(Math.sin(x*.006)*35));ctx.lineTo(wx+180,470-(Math.cos(x*.008)*45))}ctx.lineTo(W,H);ctx.fill();
+ ctx.save();ctx.translate(-cam+(Math.random()-.5)*shake,0);
+ cloud(300-cam*.12,130,1);cloud(900-cam*.12,90,.7);cloud(1700-cam*.12,150,1.2);cloud(2700-cam*.12,100,.8);cloud(3900-cam*.12,140,1);cloud(4700-cam*.12,85,.9);
+ for(const q of platforms){ctx.fillStyle='#72502f';ctx.fillRect(q.x,q.y,q.w,q.h);ctx.fillStyle='#62c94d';ctx.fillRect(q.x,q.y,q.w,13);ctx.fillStyle='#91d94f';for(let x=q.x;x<q.x+q.w;x+=34){ctx.beginPath();ctx.moveTo(x,q.y+13);ctx.lineTo(x+15,q.y+13);ctx.lineTo(x+7,q.y+23);ctx.fill()}}
+ for(const c of coinPos)if(!c.got){ctx.save();ctx.translate(c.x,c.y);ctx.scale(.55+Math.abs(Math.sin(t*5))*0.45,1);ctx.fillStyle='#ffc928';ctx.beginPath();ctx.arc(0,0,c.r,0,7);ctx.fill();ctx.strokeStyle='#fff09a';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#e68d12';ctx.fillRect(-3,-8,6,16);ctx.restore()}
+ for(const e of enemies)if(e.alive){ctx.fillStyle='#75462d';ctx.beginPath();ctx.ellipse(e.x,e.y-12,26,20,0,0,7);ctx.fill();ctx.fillStyle='#aa7552';ctx.beginPath();ctx.ellipse(e.x,e.y-22,20,14,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(e.x-11,e.y-26,7,7);ctx.fillRect(e.x+5,e.y-26,7,7)}
+ ctx.fillStyle='#513b90';ctx.fillRect(goal.x,goal.y,18,150);ctx.fillStyle='#ff4d6d';ctx.beginPath();ctx.moveTo(goal.x+18,goal.y);ctx.lineTo(goal.x+105,goal.y+28);ctx.lineTo(goal.x+18,goal.y+58);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 18px system-ui';ctx.fillText('META',goal.x+32,goal.y+37);
+ ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h/2);if(p.inv>0&&Math.floor(p.inv*10)%2)ctx.globalAlpha=.35;ctx.rotate(p.on&&Math.abs(p.vx)>300?Math.sin(t*12)*.12:0);
+ ctx.fillStyle='#ffd6aa';ctx.beginPath();ctx.arc(0,-17,17,0,7);ctx.fill();ctx.fillStyle='#263ca6';ctx.beginPath();ctx.moveTo(-16,-30);ctx.lineTo(0,-44);ctx.lineTo(16,-30);ctx.fill();ctx.fillStyle='#3e61db';ctx.fillRect(-17,-30,34,12);ctx.fillStyle='#ef3e67';ctx.beginPath();ctx.moveTo(-18,-18);ctx.quadraticCurveTo(0,-8,18,-18);ctx.lineTo(15,14);ctx.lineTo(-15,14);ctx.fill();ctx.fillStyle='#ffd6aa';ctx.fillRect(-22,-3,44,9);ctx.fillStyle='#263ca6';ctx.fillRect(-14,11,9,16);ctx.fillRect(5,11,9,16);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(6,-19,4,0,7);ctx.fill();ctx.fillStyle='#18265a';ctx.beginPath();ctx.arc(7,-19,2,0,7);ctx.fill();ctx.restore();ctx.restore();
+ if(!started){ctx.fillStyle='rgba(12,18,58,.58)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='white';ctx.font='900 '+Math.min(58,W*.1)+'px system-ui';ctx.fillText('NOVA RUSH',W/2,H*.38);ctx.fillStyle='#ffcf35';ctx.font='700 '+Math.min(20,W*.045)+'px system-ui';ctx.fillText('CORRA • PULE • COLETE',W/2,H*.47);ctx.fillStyle='white';ctx.font='800 16px system-ui';ctx.fillText('TOQUE PARA COMEÇAR',W/2,H*.58)}
+ if(won){ctx.fillStyle='rgba(12,18,58,.72)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='white';ctx.font='900 '+Math.min(54,W*.09)+'px system-ui';ctx.fillText('NÍVEL CONCLUÍDO!',W/2,H*.42);ctx.fillStyle='#ffcf35';ctx.font='800 22px system-ui';ctx.fillText(coins+' moedas coletadas',W/2,H*.52);ctx.fillStyle='white';ctx.font='800 16px system-ui';ctx.fillText('TOQUE PARA JOGAR NOVAMENTE',W/2,H*.61)}
+}
+let last=performance.now();function loop(now){update((now-last)/1000);last=now;draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('pointerdown',e=>{if(!e.target.classList.contains('btn')){if(won)reset();else started=true}});reset();
+</script></body></html>
